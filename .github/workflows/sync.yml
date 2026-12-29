@@ -1,0 +1,40 @@
+name: Sync PlayCanvas
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install -g playcanvas-sync
+      - name: Pull from PlayCanvas
+        env:
+          PLAYCANVAS_API_KEY: ${{ secrets.PLAYCANVAS_API_KEY }}
+          PLAYCANVAS_PROJECT_ID: ${{ secrets.PLAYCANVAS_PROJECT_ID }}
+          PLAYCANVAS_BRANCH_ID: ${{ secrets.PLAYCANVAS_BRANCH_ID }}
+        run: |
+          mkdir -p playcanvas
+          cat <<EOF > playcanvas/pcconfig.json
+          {
+            "PLAYCANVAS_BRANCH_ID": "${PLAYCANVAS_BRANCH_ID}",
+            "PLAYCANVAS_PROJECT_ID": ${PLAYCANVAS_PROJECT_ID}
+          }
+          EOF
+          yes | pcsync pullAll --dir playcanvas || pcsync pullAll
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add -A
+          git diff --staged --quiet || git commit -m "Sync from PlayCanvas"
+          git push
