@@ -23,16 +23,16 @@ jobs:
           PLAYCANVAS_PROJECT_ID: ${{ secrets.PLAYCANVAS_PROJECT_ID }}
           PLAYCANVAS_BRANCH_ID: ${{ secrets.PLAYCANVAS_BRANCH_ID }}
         run: |
-          mkdir -p playcanvas
-          cat <<EOF > pcconfig.json
+          mkdir -p "$GITHUB_WORKSPACE/playcanvas"
+          cat <<EOF > ~/.pcconfig
           {
-            "PLAYCANVAS_BRANCH_ID": "${PLAYCANVAS_BRANCH_ID}",
+            "PLAYCANVAS_API_KEY": "${PLAYCANVAS_API_KEY}",
             "PLAYCANVAS_PROJECT_ID": ${PLAYCANVAS_PROJECT_ID},
-            "PLAYCANVAS_TARGET_DIR": "playcanvas"
+            "PLAYCANVAS_BRANCH_ID": "${PLAYCANVAS_BRANCH_ID}",
+            "PLAYCANVAS_TARGET_DIR": "${GITHUB_WORKSPACE}/playcanvas"
           }
           EOF
-          yes | pcsync pull
-          rm -f pcconfig.json
+          pcsync pull -y
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
