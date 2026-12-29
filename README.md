@@ -1,4 +1,4 @@
-# **[Run Roomie (Ongoing Project)]**
+# **Run Roomie (Ongoing Project)**
 A 3D web-based game built using the PlayCanvas game engine.
 
 ## **Project Timeline & Version Control**
