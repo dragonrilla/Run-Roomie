@@ -24,13 +24,15 @@ jobs:
           PLAYCANVAS_BRANCH_ID: ${{ secrets.PLAYCANVAS_BRANCH_ID }}
         run: |
           mkdir -p playcanvas
-          cat <<EOF > playcanvas/pcconfig.json
+          cat <<EOF > pcconfig.json
           {
             "PLAYCANVAS_BRANCH_ID": "${PLAYCANVAS_BRANCH_ID}",
-            "PLAYCANVAS_PROJECT_ID": ${PLAYCANVAS_PROJECT_ID}
+            "PLAYCANVAS_PROJECT_ID": ${PLAYCANVAS_PROJECT_ID},
+            "PLAYCANVAS_TARGET_DIR": "playcanvas"
           }
           EOF
-          yes | pcsync pullAll --dir playcanvas || pcsync pullAll
+          yes | pcsync pull
+          rm -f pcconfig.json
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
